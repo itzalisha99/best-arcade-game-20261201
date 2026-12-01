@@ -46,11 +46,15 @@ function saveBest(value) {
 function runShot(name) {
   const scene = stageShot(name, garden);
   let painted = 0;
+  // Keep repainting the staged scene on every frame, not just twice: a resize (the
+  // screenshot driver's viewport override, a window change) clears the canvas, and a
+  // two-paint staging would leave a blank frame behind. The scene is frozen, so the
+  // repaints are identical.
   function paint() {
     renderer.draw(garden, scene.screen, scene.best, 1);
     painted += 1;
-    if (painted < 2) requestAnimationFrame(paint);
-    else window.__shotReady = true;
+    if (painted === 2) window.__shotReady = true;
+    requestAnimationFrame(paint);
   }
   requestAnimationFrame(paint);
 }
@@ -71,6 +75,10 @@ function runGame() {
   function startGame() {
     audio.unlock();
     resetGarden(garden, DIFFICULTIES[difficulty]);
+    // Swallow the dash the starting press queued (Space or a click): the moth should
+    // start flying, not dashing, on its first frame.
+    input.takeDash();
+    input.takeActions();
     accumulator = 0;
     screen = SCREEN_PLAY;
     announce(`Playing ${DIFFICULTIES[difficulty].name}. Your light is your life.`);

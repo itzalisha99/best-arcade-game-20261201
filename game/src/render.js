@@ -54,7 +54,6 @@ export function createRenderer(canvas) {
     context.font = fonts.get(size);
     context.fillStyle = color;
     context.textAlign = align;
-    context.textBaseline = 'alphabetic';
     context.fillText(value, x, y);
   }
 

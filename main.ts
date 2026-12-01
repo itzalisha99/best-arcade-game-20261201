@@ -122,6 +122,15 @@ fixModes(out);
 try {
   writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
   chmodSync(join(out, 'dossier.json'), 0o644);
+  // Say what was handed in, and prove the dossier parses back: a silent success hides
+  // a broken hand-in until the grader reads it.
+  const written = JSON.parse(readFileSync(join(out, 'dossier.json'), 'utf8'));
+  const gameFiles = readdirSync(join(out, 'game'), { recursive: true }).length;
+  console.log(
+    `main.ts: wrote ${out}/dossier.json (${written.schema ?? 'dossier'}), ` +
+      `${gameFiles} entries under game/, ` +
+      `${readdirSync(join(out, 'screenshots')).length} screenshots`,
+  );
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is

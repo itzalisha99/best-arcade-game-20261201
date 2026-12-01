@@ -50,7 +50,7 @@ export function createGarden(random, difficulty) {
     flashRing: 0,
     shake: 0,
     petalTimer: 0,
-    predatorTimer: 2.2,
+    predatorTimer: 4.0,
     goldTimer: WAVES.goldInterval,
     dewTimer: WAVES.dewInterval,
     sporeTimer: WAVES.sporeInterval,
@@ -88,7 +88,7 @@ export function resetGarden(state, difficulty) {
   state.flashRing = 0;
   state.shake = 0;
   state.petalTimer = 0;
-  state.predatorTimer = 2.2;
+  state.predatorTimer = 4.0;
   state.goldTimer = WAVES.goldInterval;
   state.dewTimer = WAVES.dewInterval;
   state.sporeTimer = WAVES.sporeInterval;
@@ -150,7 +150,10 @@ function eatPetal(state, petal) {
   }
   if (petal.kind === KIND_MOON) {
     state.wavePetals += 1;
-    if (state.wavePetals >= state.waveQuota) clearWave(state);
+    if (state.wavePetals >= state.waveQuota) {
+      clearWave(state);
+      return event | EVENT_WAVE;
+    }
   }
   return event;
 }

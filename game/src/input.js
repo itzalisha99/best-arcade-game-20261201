@@ -31,7 +31,12 @@ export function createInput(canvas, toLogical) {
     if (LEFT.has(event.code) || RIGHT.has(event.code) || UP.has(event.code) || DOWN.has(event.code)) {
       keys.add(event.code);
     } else if (DASH.has(event.code)) {
-      if (!event.repeat) dashQueued = true;
+      if (!event.repeat) {
+        // Space dashes in play — and, off the play screen, it is also a confirm, so the
+        // game-over panel's "Press R or Space to fly again" actually works.
+        dashQueued = true;
+        actions |= ACTION_CONFIRM;
+      }
     } else if (CONFIRM.has(event.code)) {
       if (!event.repeat) actions |= ACTION_CONFIRM;
     } else if (PAUSE.has(event.code)) {
@@ -62,7 +67,10 @@ export function createInput(canvas, toLogical) {
     const p = toLogical(event.clientX, event.clientY);
     mouse = { x: p.x, y: p.y, active: true };
     click = { x: p.x, y: p.y };
+    // A click dashes in play — and, off the play screen, it is also a confirm, so the
+    // title screen's "click to fly" actually starts the game.
     dashQueued = true;
+    actions |= ACTION_CONFIRM;
   });
 
   return {
