@@ -113,7 +113,12 @@ function findRefusals(dir) {
 }
 
 mkdirSync(out, { recursive: true });
-chmodSync(out, 0o755);
+// In the grader /output is a mount point owned by root while this program runs
+// as an unprivileged user, so chmod on it fails with EPERM and exits 1. Only
+// set the mode when this program owns the directory (a local output directory
+// it just created is its own); /output already starts at 0777 there, and it
+// starts empty, so there is nothing to clear.
+if (statSync(out).uid === process.getuid()) chmodSync(out, 0o755);
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
